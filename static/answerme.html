@@ -2,114 +2,211 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>ANSWER ME</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kharanos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#17262c">
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      min-height: 100dvh;
+      min-height: 100svh;
+      padding: max(16px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom));
       display: grid;
       place-items: center;
-      background: #10151c url('./wow.png') no-repeat center center fixed;
-      background-size: cover;
-      font-family: sans-serif;
-      color: #fff;
-      touch-action: manipulation;
+      color: #f5e3bb;
+      background: #8f7956 linear-gradient(#21160842, #160e0636);
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
-    .login-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 1rem 0;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, #23140330, #2a1b0a18 55%, #2413054f),
+        url('./wow.png') center / cover no-repeat;
+    }
+    .lock {
+      --key: clamp(54px, min(19vw, 10.4svh), 78px);
+      --gap: clamp(11px, min(4.4vw, 2.3svh), 19px);
+      --edge: clamp(22px, 8vw, 36px);
+      --brass: #dabc80;
+      position: relative;
+      padding: 26px var(--edge) 16px;
+      border: 1px solid #49341e;
+      border-radius: 23px;
+      background:
+        linear-gradient(135deg, #ffffff0a, transparent 50%),
+        linear-gradient(170deg, #27383c, #14252b 44%, #101e24);
+      box-shadow: inset 0 0 0 1px #fae2a1, inset 0 0 0 3px #987446, inset 0 0 0 4px #251c0e,
+        inset 0 0 24px #050e14a8, 0 10px 22px #2313014d;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lock::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid #dabc8066;
+      border-radius: 15px;
+      pointer-events: none;
+    }
+    .crest { width: 100%; height: 38px; display: block; color: var(--brass); }
+    .speak {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
     .indicator {
       display: flex;
-      gap: .8em;
-      opacity: 0;
-      transform: translateY(-20px);
-      transition: opacity 1s ease, transform 1s ease;
+      gap: 20px;
+      justify-content: center;
+      margin: 22px 0 28px;
     }
-    .indicator.show { opacity: 1; transform: translateY(0); }
-    .digit {
-      font: 2.4em/1.4 monospace;
-      text-shadow: 0 0 10px #fff;
-      border-bottom: 2px solid rgba(255, 255, 255, .6);
-      min-width: 1em;
-      text-align: center;
-      height: 1.4em;
+    .gem {
+      height: 10px;
+      width: 10px;
+      transform: rotate(45deg);
+      border: 1px solid #c7aa74;
+      background: #0e191f;
+      transition: background .14s, box-shadow .14s;
     }
-    #status {
-      height: 1.5em;
-      margin: .5em 0 0;
-      text-align: center;
-      text-shadow: 0 1px 4px #000;
+    .gem.filled {
+      border-color: #ffefb7;
+      background: linear-gradient(135deg, #fff3cc 45%, #d7a550 48%);
+      box-shadow: 0 0 9px #ffc56966;
     }
-    .grid-wrapper {
-      padding: 40px;
-      background: rgba(0, 0, 0, .05);
-      border-radius: 50%;
-      opacity: 0;
-      transform: scale(.6) rotate(-180deg);
-      transition: transform 1.6s ease-out, opacity 1.6s ease-out;
-      pointer-events: none;
-    }
-    .grid-wrapper.show { opacity: 1; transform: scale(1) rotate(0deg); pointer-events: auto; }
-    .grid-wrapper.fade-out { opacity: 0; transform: scale(.5) rotate(360deg); pointer-events: none; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; }
-    .btn {
-      width: 90px;
-      height: 90px;
-      color: #fff;
-      font-size: 2em;
-      background: rgba(0, 0, 0, .4);
-      border: 2px solid rgba(255, 255, 255, .2);
-      border-radius: 50%;
+    .grid { display: grid; grid-template-columns: repeat(3, var(--key)); gap: var(--gap); }
+    button {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      border: 0;
       cursor: pointer;
-      transition: transform .3s ease, background .3s ease;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 0 25px rgba(255, 255, 255, .25), 0 0 12px rgba(0, 0, 0, .4);
+      display: grid;
+      place-items: center;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s, color .15s, border-color .15s, background-color .15s;
     }
-    .btn:last-child { grid-column: 2; }
-    .btn:enabled:hover, .btn:focus-visible {
-      background: rgba(255, 255, 255, .2);
-      border-color: #eee;
-      transform: scale(1.1);
+    button:focus-visible { outline: 2px solid #fff1c9; outline-offset: 3px; }
+    .key {
+      width: var(--key);
+      height: var(--key);
+      font: normal calc(var(--key) * .45)/1 "Times New Roman", Georgia, serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: #fff2d6;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: linear-gradient(165deg, #35484c, #1a2b32 73%) padding-box,
+        linear-gradient(140deg, #f5d998, #957045 50%, #d0af74) border-box;
+      box-shadow: inset 0 0 0 3px #17262c, inset 0 0 0 4px #dab8784d, 0 3px 3px #0004;
     }
-    .btn:active { transform: scale(.95); }
-    .btn:disabled { cursor: default; opacity: .65; }
-    @media (max-width: 600px), (max-height: 700px) {
-      .digit { font-size: 1.8em; }
-      .grid-wrapper { padding: 25px; }
-      .grid { gap: 20px; }
-      .btn { width: 60px; height: 60px; font-size: 1.4em; }
+    .tools {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0 0;
+      align-items: center;
+      color: var(--brass);
+    }
+    .tools button { width: var(--key); height: 44px; border-radius: 9px; }
+    .tools svg { width: 23px; height: 23px; }
+    .tools span {
+      flex: 1;
+      background: linear-gradient(90deg, transparent, #dabc8088, transparent);
+      height: 1px;
+      display: grid;
+      place-content: center;
+    }
+    .tools span::after {
+      content: "";
+      width: 6px; height: 6px;
+      transform: rotate(45deg);
+      background: #b69962;
+      border: 4px solid #112026;
+    }
+    @media (hover: hover) {
+      button:enabled:hover { color: #fff7df; background-color: #ffe1a40c; }
+      .key:enabled:hover { border-color: #ffe9b5; transform: translateY(-2px); filter: brightness(1.18); }
+    }
+    button:enabled:active, .key:enabled:active { transform: scale(.94); }
+    button:disabled { cursor: default; }
+    .tools button:disabled { opacity: .46; }
+    #timer:not(:empty) {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #112026;
+      padding: 4px 9px;
+      color: #f5d699;
+      font: 15px/1.3 ui-monospace, monospace;
+    }
+    [data-state="error"] .gem { border-color: #ff9677; background: #652f25; }
+    [data-state="busy"] .indicator { animation: breathe .65s ease-in-out alternate infinite; }
+    @keyframes breathe { to { opacity: .55; } }
+    [data-state="error"] .indicator { animation: shake .28s ease-out; }
+    [data-state="ok"] .gem { background: #9de1cb; border-color: #caf7e7; }
+    @keyframes shake { 25%, 75% { translate: -4px; } 50% { translate: 4px; } }
+    @media (max-height: 530px) {
+      .lock { --key: clamp(44px, 13svh, 60px); --gap: 9px; padding-block: 14px 9px; }
+      .crest { height: 26px; }
+      .indicator { margin: 10px 0 13px; }
+      .tools { margin-top: 3px; }
+      .tools button { height: 40px; }
+      body { padding-block: 6px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .indicator, .grid-wrapper, .btn { transition: none; }
+      *, [data-state] .indicator { transition: none; animation: none; }
     }
   </style>
 </head>
 <body>
-  <main class="login-container" aria-label="输入六位访问码">
-    <div class="indicator" id="display" aria-hidden="true">
-      <span class="digit"></span><span class="digit"></span><span class="digit"></span>
-      <span class="digit"></span><span class="digit"></span><span class="digit"></span>
+  <main class="lock" aria-label="卡拉诺斯，四位访问码">
+    <svg class="crest" viewBox="0 0 240 40" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M2 20h90m56 0h90M56 16h31l5 4-5 4H56m128-8h-31l-5 4 5 4h31" opacity=".6"/>
+      <path d="m41 20 4-3 4 3-4 3zM191 20l4-3 4 3-4 3zM96 20l4-3 4 3-4 3zM136 20l4-3 4 3-4 3z" fill="currentColor" stroke="none"/>
+      <circle cx="120" cy="20" r="13" opacity=".7"/>
+      <path d="m110 10 10 6 10-6-6 10 6 10-10-6-10 6 6-10z" fill="#956e40"/>
+      <path d="m120 1 4 15 12 4-12 4-4 15-4-15-12-4 12-4z" fill="#203137"/>
+      <path d="M120 1v19l-4-4zm16 19h-16l4-4zm-16 19V20l4 4zm-16-19h16l-4 4z" fill="#ffe6aa" stroke="none"/>
+    </svg>
+    <span id="status" class="speak" role="status"></span>
+    <div class="indicator" aria-hidden="true">
+      <i class="gem"></i><i class="gem"></i><i class="gem"></i><i class="gem"></i>
     </div>
-    <p id="status" role="status"></p>
-    <div class="grid-wrapper" id="wrapper">
-      <div class="grid" id="numpad"></div>
+    <div class="grid" role="group" aria-label="数字键盘" id="numpad"></div>
+    <div class="tools">
+      <button id="shuffle" aria-label="打乱数字">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" fill="none" aria-hidden="true">
+          <path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.8 0 3-1.4 4-3m4-6c1-1.5 2.3-3 4-3h3m-3-3 3 3-3 3"/>
+        </svg>
+      </button>
+      <span aria-hidden="true"></span>
+      <output id="timer" aria-hidden="true"></output>
+      <button id="erase" aria-label="删除一位" disabled>
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" fill="none" aria-hidden="true">
+          <path d="M9 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-7-7zM12 9l6 6m-6 0 6-6"/>
+        </svg>
+      </button>
     </div>
   </main>
   <script>
-    const display = document.getElementById('display');
-    const digits = display.querySelectorAll('.digit');
-    const wrapper = document.getElementById('wrapper');
+    const panel = document.querySelector('main');
+    const digits = document.querySelectorAll('.gem');
     const pad = document.getElementById('numpad');
     const message = document.getElementById('status');
+    const shuffle = document.getElementById('shuffle');
+    const erase = document.getElementById('erase');
+    const timer = document.getElementById('timer');
     let code = '';
     let locked = false;
     let countdown;
+    let request;
 
     function returnPath() {
       const target = new URLSearchParams(location.search).get('redirect');
@@ -126,23 +223,21 @@
       }
     }
 
-    function updateDisplay() {
-      digits.forEach((digit, index) => {
-        digit.textContent = index < code.length ? '•' : '';
-      });
+    function display(text = '', state = '') {
+      panel.dataset.state = state;
+      message.textContent = text || (code ? code.length + ' / ' + digits.length : '');
+      if (state !== 'wait') timer.textContent = '';
+      digits.forEach((digit, i) => digit.classList.toggle('filled', i < code.length));
+      for (const button of pad.children) button.disabled = locked;
+      erase.disabled = locked || !code;
+      shuffle.disabled = locked;
     }
 
-    function lock(value) {
-      locked = value;
-      for (const button of pad.children) button.disabled = value;
-    }
-
-    function reset(text) {
+    function reset(error = '') {
       clearInterval(countdown);
+      locked = false;
       code = '';
-      updateDisplay();
-      message.textContent = text;
-      lock(false);
+      display(error, error ? 'error' : '');
     }
 
     function waitBeforeRetry(header) {
@@ -150,20 +245,19 @@
       const until = Date.now() + (seconds > 0 ? seconds : 30) * 1000;
       function tick() {
         const left = Math.ceil((until - Date.now()) / 1000);
-        if (left > 0) {
-          message.textContent = '请在 ' + left + ' 秒后重试';
-        } else {
-          reset('');
-        }
+        if (left <= 0) return reset();
+        timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
       }
-      tick();
+      display('稍后重试', 'wait');
       countdown = setInterval(tick, 1000);
+      tick();
     }
 
     async function verify() {
-      lock(true);
-      message.textContent = '正在验证…';
+      locked = true;
+      display('正在验证', 'busy');
       const controller = new AbortController();
+      request = controller;
       const timeout = setTimeout(() => controller.abort(), 12000);
       try {
         const response = await fetch('/kharanos/session', {
@@ -175,22 +269,18 @@
           body: JSON.stringify({code}),
           signal: controller.signal
         });
+        if (request !== controller) return;
         code = '';
         if (response.status === 204) {
-          message.textContent = '';
-          wrapper.classList.add('fade-out');
-          const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          setTimeout(() => location.replace(returnPath()), reducedMotion ? 0 : 1600);
+          display('验证通过', 'ok');
+          location.replace(returnPath());
         } else if (response.status === 429) {
-          updateDisplay();
           waitBeforeRetry(response.headers.get('Retry-After'));
-        } else if (response.status === 401) {
-          reset('访问码有误，请重试');
         } else {
-          reset('暂时无法验证，请重试');
+          reset(response.status === 401 ? '访问码有误，请重试' : '暂时无法验证，请重试');
         }
       } catch {
-        reset('连接失败，请重试');
+        if (request === controller) reset('连接失败，请重试');
       } finally {
         clearTimeout(timeout);
       }
@@ -198,50 +288,47 @@
 
     function enter(number) {
       if (locked) return;
-      message.textContent = '';
       code += number;
-      updateDisplay();
       if (code.length === digits.length) verify();
+      else display();
     }
 
-    function showKeypad() {
-      const numbers = Array.from('0123456789');
+    function removeDigit() {
+      if (locked) return;
+      code = code.slice(0, -1);
+      display();
+    }
+
+    for (const number of '123456789') {
+      const button = document.createElement('button');
+      button.className = 'key';
+      button.textContent = number;
+      button.addEventListener('click', () => enter(button.textContent));
+      pad.appendChild(button);
+    }
+    shuffle.addEventListener('click', () => {
+      const numbers = Array.from('123456789');
       for (let i = numbers.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
       }
-      pad.replaceChildren();
-      for (const number of numbers) {
-        const button = document.createElement('button');
-        button.className = 'btn';
-        button.textContent = number;
-        button.addEventListener('click', () => enter(number));
-        pad.appendChild(button);
-      }
-      wrapper.classList.remove('fade-out');
-      wrapper.classList.add('show');
-      display.classList.add('show');
-    }
-
+      numbers.forEach((number, i) => pad.children[i].textContent = number);
+    });
+    erase.addEventListener('click', removeDigit);
     document.addEventListener('keydown', event => {
-      if (locked || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (/^[0-9]$/.test(event.key)) {
-        enter(event.key);
-      } else if (event.key === 'Backspace') {
+      if (locked || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (/^[1-9]$/.test(event.key)) enter(event.key);
+      else if (event.key === 'Backspace' || event.key === 'Escape') {
         event.preventDefault();
-        code = code.slice(0, -1);
-        updateDisplay();
+        if (event.key === 'Escape') reset();
+        else removeDigit();
       }
     });
-    window.addEventListener('pageshow', event => {
-      if (event.persisted) {
-        reset('');
-        showKeypad();
-      }
+    window.addEventListener('pagehide', () => {
+      request?.abort();
+      request = null;
+      reset();
     });
-    const background = new Image();
-    background.onload = background.onerror = showKeypad;
-    background.src = './wow.png';
   </script>
 </body>
 </html>
