@@ -16,9 +16,9 @@ hidden = true
 +++
 # 双指针与滑动窗口技巧指南
 
-[刷题记录-简单-双指针和滑动窗口](dogdoor/janus/2025/two_pointer_easy.py)
-[刷题记录-中级-双指针和滑动窗口](dogdoor/janus/2025/two_pointer_medium.py)
-[刷题记录-高级-双指针和滑动窗口](dogdoor/janus/2025/two_pointer_hard.py)
+刷题记录-简单-双指针和滑动窗口
+刷题记录-中级-双指针和滑动窗口
+刷题记录-高级-双指针和滑动窗口
 
 ## 1. 特点与识别
 

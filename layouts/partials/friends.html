@@ -1,9 +1,15 @@
 {{ $friends := .Site.Params.azeroth }}
+{{ $host := (urls.Parse .Site.BaseURL).Hostname }}
+{{ $mainSite := or (eq $host "shahrazad.fun") (eq $host "www.shahrazad.fun") }}
 {{ with $friends }}
 <!--<hr>-->
 <ul class="list-inline">
   {{ range $friends }}
-  <li><a href="{{ .url }}" target="_blank">{{ .name }}</a></li>
+  {{ $href := .url }}
+  {{ if and (not $mainSite) (hasPrefix $href "/kharanos/") }}
+    {{ $href = printf "https://shahrazad.fun%s" $href }}
+  {{ end }}
+  <li><a href="{{ $href }}" target="_blank">{{ .name }}</a></li>
   {{ end }}
 </ul>
 {{ end }}
