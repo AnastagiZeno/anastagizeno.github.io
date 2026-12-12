@@ -23,15 +23,23 @@ function safe_git_commit_push() {
     fi
 }
 
-# 打开目标文件到 Sublime（优先 subl，没有则用 macOS open）
-function open_in_sublime() {
-    local file="$1"
-    if has subl; then
-        subl "$file"
-    elif has open; then
-        open -a "Sublime Text" "$file" || echo "[warn] 'open -a Sublime Text' 失败，请检查 Sublime 是否安装"
+# Bash 脚本读不到交互式 zsh 中的别名，macOS 可直接按应用名打开。
+function try_editor() {
+    local cli="$1" app="$2" file="$3"
+    if has "$cli" && "$cli" "$file" 2>/dev/null; then
+        return 0
+    fi
+    [[ "$OSTYPE" == darwin* ]] && open -a "$app" "$file" 2>/dev/null
+}
+
+function open_post() {
+    local file="$PWD/$1"
+    if try_editor zed Zed "$file"; then
+        printf '已用 Zed 打开 %s\n' "$1"
+    elif try_editor subl "Sublime Text" "$file"; then
+        printf 'Zed 不可用，已用 Sublime Text 打开 %s\n' "$1"
     else
-        echo "[warn] 找不到 'subl' 或 'open'，已生成文件：$file"
+        printf '文章已创建，请手动打开 %s\n' "$file" >&2
     fi
 }
 
@@ -66,8 +74,7 @@ function new_post() {
 
     # 最多等待 5 秒直到文件出现
     if wait_for_file "$rel" 10 0.5; then
-        echo "[ok] file ready: $rel"
-        open_in_sublime "$rel"
+        open_post "$rel"
     else
         echo "[warn] 生成后未发现文件：$rel"
     fi
@@ -109,28 +116,41 @@ function launch() {
 }
 
 function usage() {
-    cat <<'EOF'
-Usage: blog [-n [post-name]] [-d] [-l] [-x] [-h]  (也可用 ./cmd.sh)
+    local bold='' cyan='' green='' yellow='' reset=''
+    if [[ -t 1 && "${TERM:-}" != dumb && -z "${NO_COLOR:-}" ]]; then
+        bold=$'\033[1m'
+        cyan=$'\033[1;36m'
+        green=$'\033[32m'
+        yellow=$'\033[33m'
+        reset=$'\033[0m'
+    fi
 
-Options:
-  -n[post-name]  新建一篇文章到 content/archive/ 下，并自动用 Sublime 打开。
-                  -n          -> 使用当天日期作为文件名 (YYYYMMDD.md)
-                  -nname      -> 使用 name.md （也支持 -n name）
-                  -n"My Post" -> 支持空格的名称
-  -d             本地构建（hugo -> public/）
-  -l             推送公开博客源码与 public/ 仓库
-  -x             先构建再推送（等价于 -d 后接 -l）
-  -h             查看帮助
+    cat <<EOF
 
-Note:
-  1) 若 'subl' 命令不可用，会尝试 'open -a "Sublime Text"'（适用于 macOS）。
-  2) 有改动时提交，有未推送的提交时补推。
-  3) 含空格的文件名请用引号，例如 blog -n "my post"。
+  ${cyan}blog${reset}  ·  shahrazad.fun
+
+  ${bold}写文章${reset}
+    ${green}blog -n "my post"${reset}    新建 my post.md
+    ${green}blog -n${reset}              用今天的日期命名，如 $(date +%Y%m%d).md
+
+    目录  content/archive/     编辑器  Zed → Sublime Text（备用）
+
+  ${bold}本地构建${reset}
+    ${green}blog -d${reset}              生成静态文件到 public/，不推送
+
+  ${bold}发布到阿里云${reset}
+    ${yellow}blog -x${reset}              重新构建并发布（常用）
+    ${yellow}blog -l${reset}              直接发布现有 public/，跳过构建
+
+    ${yellow}注意${reset}  -x 和 -l 都会把源码推送到公开仓库，包括草稿。
+
+  ${cyan}blog -h${reset}  或  ${cyan}blog --help${reset}  查看帮助
+
 EOF
 }
 
 # -------- entry --------
-if [[ $# -eq 0 ]]; then
+if [[ $# -eq 0 || "$1" == --help ]]; then
     usage; exit 0
 fi
 
