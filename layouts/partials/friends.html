@@ -11,5 +11,8 @@
   {{ end }}
   <li><a href="{{ $href }}" target="_blank">{{ .name }}</a></li>
   {{ end }}
+  {{ if and $.IsHome (eq $.Paginator.PageNumber 1) }}
+  <li><a href="/inn/pig-and-whistle/" target="_blank" rel="noopener">猪与哨声 · 抵达</a></li>
+  {{ end }}
 </ul>
 {{ end }}
